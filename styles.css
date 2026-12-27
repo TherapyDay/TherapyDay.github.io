@@ -1,0 +1,41 @@
+body {
+  margin: 24px;
+  background-color: #c0c0c0;
+  font-family: "Times New Roman", Times, serif;
+}
+
+table {
+  border-collapse: separate;
+}
+
+.title-bar {
+  padding: 5px 8px;
+  background-color: #000080;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #808080;
+  border-bottom: 2px solid #808080;
+}
+
+.title-link {
+  color: #ffffff;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.title-link:hover {
+  color: #ffff00;
+  text-decoration: underline;
+}
+
+a {
+  color: #0000ff;
+}
+
+a:visited {
+  color: #800080;
+}
+
+hr {
+  height: 2px;
+}
