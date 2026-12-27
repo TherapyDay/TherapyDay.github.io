@@ -120,6 +120,7 @@
                                 bgcolor="#808080"
                               >
                                 <tr>
+                                  
                                   <td bgcolor="#ffffff">
                                     <center>
                                       <font
@@ -127,12 +128,47 @@
                                         size="6"
                                         color="#000080"
                                       >
-                                        <b>Hello World!</b>
+                                        <b>One Percent Timer</b>
                                       </font>
                                       <br />
-                                      <font face="Times New Roman, Times" size="3">
-                                        This box is brought to you by HTML.
+                                      <div id="timer-two" class="timer-display" aria-live="off">
+                                        14:24
+                                      </div>
+                                      <div id="timer-two-status" class="timer-status" aria-live="polite">
+                                        Ready to start
+                                      </div>
+                                      <br />
+                                      <button type="button" id="start-button-two" class="reset-button">
+                                        Start
+                                      </button>
+                                      &nbsp;
+                                      <button type="button" id="reset-button-two" class="reset-button">
+                                        Reset
+                                      </button>
+                                      <br /><br />
+                                      <hr size="1" color="#808080" />
+                                      <font
+                                        face="Arial, Helvetica"
+                                        size="6"
+                                        color="#000080"
+                                      >
+                                        <b>One Percent Timer Test</b>
                                       </font>
+                                      <br />
+                                      <div id="timer" class="timer-display" aria-live="off">
+                                        00:05
+                                      </div>
+                                      <div id="timer-status" class="timer-status" aria-live="polite">
+                                        Ready to start
+                                      </div>
+                                      <br />
+                                      <button type="button" id="start-button" class="reset-button">
+                                        Start
+                                      </button>
+                                      &nbsp;
+                                      <button type="button" id="reset-button" class="reset-button">
+                                        Reset
+                                      </button>
                                     </center>
                                   </td>
                                 </tr>
@@ -196,5 +232,134 @@
         Explorer 3.0.
       </font>
     </center>
+
+    <script>
+      var audioContext = null;
+
+      function getAudioContext() {
+        if (!audioContext) {
+          var AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+
+          if (AudioContextClass) {
+            audioContext = new AudioContextClass();
+          }
+        }
+
+        return audioContext;
+      }
+
+      function unlockAudio() {
+        var context = getAudioContext();
+
+        if (context && context.state === "suspended") {
+          context.resume();
+        }
+      }
+
+      function playPing() {
+        var context = getAudioContext();
+
+        if (!context) {
+          return;
+        }
+
+        function makeTone() {
+          var oscillator = context.createOscillator();
+          var gain = context.createGain();
+          var now = context.currentTime;
+
+          oscillator.type = "sine";
+          oscillator.frequency.setValueAtTime(880, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.35, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+
+          oscillator.connect(gain);
+          gain.connect(context.destination);
+          oscillator.start(now);
+          oscillator.stop(now + 0.46);
+        }
+
+        if (context.state === "suspended") {
+          context.resume().then(makeTone);
+        } else {
+          makeTone();
+        }
+      }
+
+      function updateTimer(timerState) {
+        var remaining = Math.max(
+          0,
+          Math.ceil((timerState.endTime - Date.now()) / 1000),
+        );
+        var minutes = Math.floor(remaining / 60);
+        var seconds = remaining % 60;
+        var timer = document.getElementById(timerState.timerId);
+        var status = document.getElementById(timerState.statusId);
+
+        timer.textContent =
+          (minutes < 10 ? "0" : "") +
+          minutes +
+          ":" +
+          (seconds < 10 ? "0" : "") +
+          seconds;
+
+        if (remaining === 0) {
+          window.clearInterval(timerState.intervalId);
+          status.textContent = "Time is up!";
+
+          if (!timerState.complete) {
+            timerState.complete = true;
+            playPing();
+          }
+        }
+      }
+
+      function startTimer(timerState) {
+        window.clearInterval(timerState.intervalId);
+        timerState.complete = false;
+        timerState.endTime = Date.now() + timerState.duration * 1000;
+        document.getElementById(timerState.statusId).textContent =
+          "Timer running...";
+        updateTimer(timerState);
+        timerState.intervalId = window.setInterval(function () {
+          updateTimer(timerState);
+        }, 250);
+      }
+
+      function createTimer(timerId, statusId, startId, resetId, duration, initialText) {
+        var timerState = {
+          timerId: timerId,
+          statusId: statusId,
+          duration: duration,
+          endTime: 0,
+          intervalId: 0,
+          complete: false,
+        };
+
+        document.getElementById(startId).onclick = function () {
+          unlockAudio();
+          startTimer(timerState);
+        };
+
+        document.getElementById(resetId).onclick = function () {
+          window.clearInterval(timerState.intervalId);
+          timerState.complete = false;
+          document.getElementById(timerId).textContent = initialText;
+          document.getElementById(statusId).textContent = "Ready to start";
+        };
+      }
+
+      createTimer(
+        "timer-two",
+        "timer-two-status",
+        "start-button-two",
+        "reset-button-two",
+        14 * 60 + 24,
+        "14:24",
+      );
+      createTimer("timer", "timer-status", "start-button", "reset-button", 5, "00:05");
+    </script>
   </body>
 </html>
