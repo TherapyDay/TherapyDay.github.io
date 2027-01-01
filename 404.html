@@ -1,0 +1,288 @@
+<html>
+  <head>
+    <title>404 - Therapy Day</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body bgcolor="#c0c0c0" text="#000000" link="#0000ff" vlink="#800080">
+    <center>
+      <table width="760" cellspacing="0" cellpadding="0" border="0">
+        <tr>
+          <td>
+            <table
+              width="100%"
+              cellspacing="1"
+              cellpadding="0"
+              border="0"
+              bgcolor="#000000"
+            >
+              <tr>
+                <td bgcolor="#ffffff">
+                  <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                    <tr>
+                      <td class="title-bar">
+                        <font face="Arial, Helvetica" size="3" color="#ffffff">
+                          <b>Therapy Day - 404 Error</b>
+                        </font>
+                      </td>
+                      <td class="title-bar" align="right">
+                        <font face="Arial, Helvetica" size="2" color="#ffffff">
+                          [ <a href="index.html" class="title-link">Home</a> ]
+                        </font>
+                      </td>
+                    </tr>
+                  </table>
+
+                  <table
+                    width="100%"
+                    cellspacing="0"
+                    cellpadding="14"
+                    border="0"
+                    bgcolor="#c0c0c0"
+                  >
+                    <tr>
+                      <td>
+                        <font face="Arial, Helvetica" size="6" color="#000080">
+                          <b>404 - Page Not Found</b>
+                        </font>
+                        <br />
+                        <hr size="2" color="#000080" />
+                        <font face="Times New Roman, Times" size="3">
+                          This page has wandered away. You can return to the
+                          <a href="index.html">Therapy Day homepage</a>, or take
+                          five seconds to reset before continuing.
+                        </font>
+
+                        <br /><br />
+
+                        <table
+                          width="90%"
+                          align="center"
+                          cellspacing="2"
+                          cellpadding="16"
+                          border="0"
+                          bgcolor="#808080"
+                        >
+                          <tr>
+                            <td bgcolor="#ffffff">
+                              <center>
+                                <font
+                                  face="Arial, Helvetica"
+                                  size="6"
+                                  color="#000080"
+                                >
+                                  <b>One Percent Timer</b>
+                                </font>
+                                <br />
+                                <div
+                                  id="timer-two"
+                                  class="timer-display"
+                                  aria-live="off"
+                                >
+                                  14:24
+                                </div>
+                                <div
+                                  id="timer-two-status"
+                                  class="timer-status"
+                                  aria-live="polite"
+                                >
+                                  Ready to start
+                                </div>
+                                <br />
+                                <button
+                                  type="button"
+                                  id="start-button-two"
+                                  class="reset-button"
+                                >
+                                  Start
+                                </button>
+                                &nbsp;
+                                <button
+                                  type="button"
+                                  id="reset-button-two"
+                                  class="reset-button"
+                                >
+                                  Reset
+                                </button>
+                                <br /><br />
+                                <hr size="1" color="#808080" />
+                                <div>
+                                  One percent timer - turn sound on for a helpful
+                                  beep
+                                </div>
+                              </center>
+                            </td>
+                          </tr>
+                        </table>
+
+                        
+                      </td>
+                    </tr>
+                  </table>
+
+                  <table
+                    width="100%"
+                    cellspacing="0"
+                    cellpadding="8"
+                    border="0"
+                    bgcolor="#000080"
+                  >
+                    <tr>
+                      <td align="center">
+                        <font face="Arial, Helvetica" size="1" color="#ffffff">
+                          Copyright &copy; 1995 Therapy Day. All Rights Reserved.
+                        </font>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </center>
+
+    <script>
+      var audioContext = null;
+
+      function getAudioContext() {
+        if (!audioContext) {
+          var AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+
+          if (AudioContextClass) {
+            audioContext = new AudioContextClass();
+          }
+        }
+
+        return audioContext;
+      }
+
+      function unlockAudio() {
+        var context = getAudioContext();
+
+        if (context && context.state === "suspended") {
+          context.resume();
+        }
+      }
+
+      function playPing() {
+        var context = getAudioContext();
+
+        if (!context) {
+          return;
+        }
+
+        function makeTone(frequency, start, duration) {
+          var oscillator = context.createOscillator();
+          var gain = context.createGain();
+          var now = context.currentTime + start;
+
+          oscillator.type = "square";
+          oscillator.frequency.setValueAtTime(frequency, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          oscillator.connect(gain);
+          gain.connect(context.destination);
+          oscillator.start(now);
+          oscillator.stop(now + duration + 0.01);
+        }
+
+        function playArpeggio() {
+          makeTone(523.25, 0, 0.09);
+          makeTone(659.25, 0.08, 0.09);
+          makeTone(783.99, 0.16, 0.09);
+          makeTone(1046.5, 0.24, 0.28);
+        }
+
+        if (context.state === "suspended") {
+          context.resume().then(playArpeggio);
+        } else {
+          playArpeggio();
+        }
+      }
+
+      function updateTimer(timerState) {
+        var remaining = Math.max(
+          0,
+          Math.ceil((timerState.endTime - Date.now()) / 1000),
+        );
+        var minutes = Math.floor(remaining / 60);
+        var seconds = remaining % 60;
+        var timer = document.getElementById(timerState.timerId);
+        var status = document.getElementById(timerState.statusId);
+
+        timer.textContent =
+          (minutes < 10 ? "0" : "") +
+          minutes +
+          ":" +
+          (seconds < 10 ? "0" : "") +
+          seconds;
+
+        if (remaining === 0) {
+          window.clearInterval(timerState.intervalId);
+          status.textContent = "Time is up!";
+
+          if (!timerState.complete) {
+            timerState.complete = true;
+            playPing();
+          }
+        }
+      }
+
+      function startTimer(timerState) {
+        window.clearInterval(timerState.intervalId);
+        timerState.complete = false;
+        timerState.endTime = Date.now() + timerState.duration * 1000;
+        document.getElementById(timerState.statusId).textContent =
+          "Timer running...";
+        updateTimer(timerState);
+        timerState.intervalId = window.setInterval(function () {
+          updateTimer(timerState);
+        }, 250);
+      }
+
+      function createTimer(
+        timerId,
+        statusId,
+        startId,
+        resetId,
+        duration,
+        initialText,
+      ) {
+        var timerState = {
+          timerId: timerId,
+          statusId: statusId,
+          duration: duration,
+          endTime: 0,
+          intervalId: 0,
+          complete: false,
+        };
+
+        document.getElementById(startId).onclick = function () {
+          unlockAudio();
+          startTimer(timerState);
+        };
+
+        document.getElementById(resetId).onclick = function () {
+          window.clearInterval(timerState.intervalId);
+          timerState.complete = false;
+          document.getElementById(timerId).textContent = initialText;
+          document.getElementById(statusId).textContent = "Ready to start";
+        };
+      }
+
+      createTimer(
+        "timer-two",
+        "timer-two-status",
+        "start-button-two",
+        "reset-button-two",
+        5,
+        "14:24",
+      );
+    </script>
+  </body>
+</html>

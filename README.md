@@ -1,5 +1,5 @@
 # Therapy Day
-Therapy Day is a quiet internet project. One Percent of a day is 14 minutes and 24 seconds. Use this timer to focus on one for one percent of your day
+Therapy Day is a small web / quiet internet project. One Percent of a day is 14 minutes and 24 seconds. Use this timer to focus on one for one percent of your day
 
 Key Features:
   *  Classic and quiet browsing.
