@@ -144,7 +144,7 @@
                                       </button>
                                       <br /><br />
                                       <hr size="1" color="#808080" />
-                                      <div>information box</div>
+                                      <div> One percent timer - turn sound on for a helpful beep</div>
                                     </center>
                                   </td>
                                 </tr>
@@ -159,19 +159,19 @@
                               <br />
                               <hr size="1" color="#808080" />
                               <font face="Times New Roman, Times" size="3">
-                                Therapy Day is a quiet internet project
+                                Therapy Day is a quiet internet project. One Percent of a day is 14 minutes and 24 seconds. Use this timer to focus on one for one percent of your day
                               </font>
 
                               <br /><br />
 
                               <font face="Arial, Helvetica" size="2">
-                                <b>What is new:</b>
+                                <b>Key Features:</b>
                               </font>
                               <br />
                               <font face="Times New Roman, Times" size="3">
-                                &nbsp;&nbsp;<b>*</b>&nbsp; A new Hello World box!<br />
                                 &nbsp;&nbsp;<b>*</b>&nbsp; Classic and quiet browsing.<br />
-                                &nbsp;&nbsp;<b>*</b>&nbsp; No plug-ins required.
+                                &nbsp;&nbsp;<b>*</b>&nbsp; No plug-ins required.<br />
+                                &nbsp;&nbsp;<b>*</b>&nbsp; Simple fuss free focus time.
                               </font>
                             </td>
                           </tr>
@@ -204,8 +204,7 @@
 
       <br />
       <font face="Arial, Helvetica" size="1">
-        This page is optimized for Netscape Navigator 2.0 and Microsoft Internet
-        Explorer 3.0.
+        This page is optimised for quiet internet viewing. Enjoy!
       </font>
     </center>
 
@@ -240,27 +239,35 @@
           return;
         }
 
-        function makeTone() {
+        function makeTone(frequency, start, duration) {
           var oscillator = context.createOscillator();
           var gain = context.createGain();
-          var now = context.currentTime;
+          var now = context.currentTime + start;
 
-          oscillator.type = "sine";
-          oscillator.frequency.setValueAtTime(880, now);
+          oscillator.type = "square";
+          oscillator.frequency.setValueAtTime(frequency, now);
           gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(0.35, now + 0.01);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
           oscillator.connect(gain);
           gain.connect(context.destination);
           oscillator.start(now);
-          oscillator.stop(now + 0.46);
+          oscillator.stop(now + duration + 0.01);
         }
 
         if (context.state === "suspended") {
-          context.resume().then(makeTone);
+          context.resume().then(function () {
+            makeTone(523.25, 0, 0.09);
+            makeTone(659.25, 0.08, 0.09);
+            makeTone(783.99, 0.16, 0.09);
+            makeTone(1046.5, 0.24, 0.28);
+          });
         } else {
-          makeTone();
+          makeTone(523.25, 0, 0.09);
+          makeTone(659.25, 0.08, 0.09);
+          makeTone(783.99, 0.16, 0.09);
+          makeTone(1046.5, 0.24, 0.28);
         }
       }
 
@@ -332,7 +339,7 @@
         "timer-two-status",
         "start-button-two",
         "reset-button-two",
-        14 * 60 + 24,
+        5,
         "14:24",
       );
     </script>
